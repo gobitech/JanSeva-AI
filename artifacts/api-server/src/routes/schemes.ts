@@ -1,13 +1,30 @@
 import { Router, type IRouter } from "express";
 import { eq } from "drizzle-orm";
 import { db, schemesTable } from "@workspace/db";
-import { GetSchemeParams, GetSchemeResponse, ListSchemesResponse } from "@workspace/api-zod";
+import {
+  CreateSchemeBody,
+  CreateSchemeResponse,
+  GetSchemeParams,
+  GetSchemeResponse,
+  ListSchemesResponse,
+} from "@workspace/api-zod";
 
 const router: IRouter = Router();
 
 router.get("/schemes", async (_req, res): Promise<void> => {
   const schemes = await db.select().from(schemesTable).orderBy(schemesTable.name);
   res.json(ListSchemesResponse.parse(schemes));
+});
+
+router.post("/schemes", async (req, res): Promise<void> => {
+  const parsed = CreateSchemeBody.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: parsed.error.message });
+    return;
+  }
+
+  const [scheme] = await db.insert(schemesTable).values(parsed.data).returning();
+  res.status(201).json(CreateSchemeResponse.parse(scheme));
 });
 
 router.get("/schemes/:id", async (req, res): Promise<void> => {

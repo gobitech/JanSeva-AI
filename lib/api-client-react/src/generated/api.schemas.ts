@@ -50,6 +50,20 @@ export interface Scheme {
   applicationUrl: string;
 }
 
+export type SchemeInputEligibilityCriteria = { [key: string]: unknown };
+
+export interface SchemeInput {
+  /** @minLength 1 */
+  name: string;
+  /** @minLength 1 */
+  ministry: string;
+  /** @minLength 1 */
+  description: string;
+  eligibilityCriteria: SchemeInputEligibilityCriteria;
+  /** @minLength 1 */
+  applicationUrl: string;
+}
+
 export type MatchRequestInputLanguage = typeof MatchRequestInputLanguage[keyof typeof MatchRequestInputLanguage];
 
 

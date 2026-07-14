@@ -93,6 +93,33 @@ export const ListSchemesResponse = zod.array(ListSchemesResponseItem)
 
 
 /**
+ * @summary Add a new welfare scheme to the catalog
+ */
+
+
+
+
+
+
+export const CreateSchemeBody = zod.object({
+  "name": zod.string().min(1),
+  "ministry": zod.string().min(1),
+  "description": zod.string().min(1),
+  "eligibilityCriteria": zod.record(zod.string(), zod.unknown()),
+  "applicationUrl": zod.string().min(1)
+})
+
+export const CreateSchemeResponse = zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "ministry": zod.string(),
+  "description": zod.string(),
+  "eligibilityCriteria": zod.record(zod.string(), zod.unknown()),
+  "applicationUrl": zod.string()
+})
+
+
+/**
  * @summary Get a scheme by id
  */
 export const GetSchemeParams = zod.object({

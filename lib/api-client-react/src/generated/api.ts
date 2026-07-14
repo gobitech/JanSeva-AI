@@ -31,7 +31,8 @@ import type {
   Profile,
   ProfileInput,
   RegionalStat,
-  Scheme
+  Scheme,
+  SchemeInput
 } from './api.schemas';
 
 import { customFetch } from '../custom-fetch';
@@ -363,6 +364,77 @@ export function useListSchemes<TData = Awaited<ReturnType<typeof listSchemes>>, 
 
 
 
+
+export const getCreateSchemeUrl = () => {
+
+
+
+
+  return `/api/schemes`
+}
+
+/**
+ * @summary Add a new welfare scheme to the catalog
+ */
+export const createScheme = async (schemeInput: SchemeInput, options?: RequestInit): Promise<Scheme> => {
+
+  return customFetch<Scheme>(getCreateSchemeUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(schemeInput)
+  }
+);}
+
+
+
+
+
+export const getCreateSchemeMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createScheme>>, TError,{data: BodyType<SchemeInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createScheme>>, TError,{data: BodyType<SchemeInput>}, TContext> => {
+
+const mutationKey = ['createScheme'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createScheme>>, {data: BodyType<SchemeInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  createScheme(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateSchemeMutationResult = NonNullable<Awaited<ReturnType<typeof createScheme>>>
+    export type CreateSchemeMutationBody = BodyType<SchemeInput>
+    export type CreateSchemeMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Add a new welfare scheme to the catalog
+ */
+export const useCreateScheme = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createScheme>>, TError,{data: BodyType<SchemeInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof createScheme>>,
+        TError,
+        {data: BodyType<SchemeInput>},
+        TContext
+      > => {
+      return useMutation(getCreateSchemeMutationOptions(options));
+    }
 
 export const getGetSchemeUrl = (id: string,) => {
 

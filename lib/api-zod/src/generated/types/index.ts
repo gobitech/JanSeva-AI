@@ -23,4 +23,6 @@ export * from './profileInput';
 export * from './regionalStat';
 export * from './scheme';
 export * from './schemeEligibilityCriteria';
+export * from './schemeInput';
+export * from './schemeInputEligibilityCriteria';
 export * from './schemeMatch';

@@ -12,6 +12,7 @@ import { Layout } from '@/components/layout';
 import Onboarding from '@/pages/onboarding';
 import Dashboard from '@/pages/dashboard';
 import Applications from '@/pages/applications';
+import Schemes from '@/pages/schemes';
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -38,6 +39,7 @@ function RouteGuard() {
       <Route path="/" component={Onboarding} />
       <Route path="/dashboard/:profileId" component={Dashboard} />
       <Route path="/applications/:profileId" component={Applications} />
+      <Route path="/schemes" component={Schemes} />
       <Route component={NotFound} />
     </Switch>
   );

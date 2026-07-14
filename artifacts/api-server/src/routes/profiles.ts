@@ -12,7 +12,27 @@ router.post("/profiles", async (req, res): Promise<void> => {
     return;
   }
 
-  const [profile] = await db.insert(profilesTable).values(parsed.data).returning();
+  // Phone number doubles as a lightweight "login" -- a citizen who re-enters
+  // the same phone (e.g. returning after clearing localStorage, or using a
+  // different device) should resume their existing profile with freshly
+  // submitted details, not hit a unique-constraint 500.
+  const [profile] = await db
+    .insert(profilesTable)
+    .values(parsed.data)
+    .onConflictDoUpdate({
+      target: profilesTable.phone,
+      set: {
+        fullName: parsed.data.fullName,
+        age: parsed.data.age,
+        income: parsed.data.income,
+        caste: parsed.data.caste,
+        state: parsed.data.state,
+        gender: parsed.data.gender,
+        disabled: parsed.data.disabled,
+        occupation: parsed.data.occupation,
+      },
+    })
+    .returning();
   res.status(201).json(CreateProfileResponse.parse(profile));
 });
 

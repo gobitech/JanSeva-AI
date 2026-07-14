@@ -86,6 +86,23 @@ paths:
                 type: array
                 items:
                   $ref: "#/components/schemas/Scheme"
+    post:
+      operationId: createScheme
+      tags: [schemes]
+      summary: Add a new welfare scheme to the catalog
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SchemeInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Scheme"
   /schemes/{id}:
     get:
       operationId: getScheme
@@ -286,6 +303,25 @@ components:
           additionalProperties: true
         applicationUrl:
           type: string
+    SchemeInput:
+      type: object
+      required: [name, ministry, description, eligibilityCriteria, applicationUrl]
+      properties:
+        name:
+          type: string
+          minLength: 1
+        ministry:
+          type: string
+          minLength: 1
+        description:
+          type: string
+          minLength: 1
+        eligibilityCriteria:
+          type: object
+          additionalProperties: true
+        applicationUrl:
+          type: string
+          minLength: 1
     MatchRequestInput:
       type: object
       required: [profileId, language]

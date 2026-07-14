@@ -1,7 +1,7 @@
 import { Link, useLocation } from 'wouter';
 import { useLanguage } from '@/lib/i18n';
 import { useStore } from '@/lib/store';
-import { Leaf, Menu, X, LayoutDashboard, FileText, Globe } from 'lucide-react';
+import { Leaf, Menu, X, LayoutDashboard, FileText, Globe, ShieldCheck } from 'lucide-react';
 import { useState } from 'react';
 
 export function Layout({ children }: { children: React.ReactNode }) {
@@ -24,24 +24,35 @@ export function Layout({ children }: { children: React.ReactNode }) {
           </Link>
 
           <div className="hidden md:flex flex-1 items-center justify-end gap-6">
-            {profileId && (
-              <nav className="flex items-center gap-6 text-sm font-medium">
-                <Link 
-                  href={`/dashboard/${profileId}`}
-                  className={`flex items-center gap-2 transition-colors hover:text-primary ${location.startsWith('/dashboard') ? 'text-primary' : 'text-muted-foreground'}`}
-                >
-                  <LayoutDashboard className="w-4 h-4" />
-                  {t('dashboard')}
-                </Link>
-                <Link 
-                  href={`/applications/${profileId}`}
-                  className={`flex items-center gap-2 transition-colors hover:text-primary ${location.startsWith('/applications') ? 'text-primary' : 'text-muted-foreground'}`}
-                >
-                  <FileText className="w-4 h-4" />
-                  {t('applications')}
-                </Link>
-              </nav>
-            )}
+            <nav className="flex items-center gap-6 text-sm font-medium">
+              {profileId && (
+                <>
+                  <Link 
+                    href={`/dashboard/${profileId}`}
+                    className={`flex items-center gap-2 transition-colors hover:text-primary ${location.startsWith('/dashboard') ? 'text-primary' : 'text-muted-foreground'}`}
+                  >
+                    <LayoutDashboard className="w-4 h-4" />
+                    {t('dashboard')}
+                  </Link>
+                  <Link 
+                    href={`/applications/${profileId}`}
+                    className={`flex items-center gap-2 transition-colors hover:text-primary ${location.startsWith('/applications') ? 'text-primary' : 'text-muted-foreground'}`}
+                  >
+                    <FileText className="w-4 h-4" />
+                    {t('applications')}
+                  </Link>
+                </>
+              )}
+              <Link 
+                href="/schemes"
+                className={`flex items-center gap-2 transition-colors hover:text-primary ${location.startsWith('/schemes') ? 'text-primary' : 'text-muted-foreground'}`}
+                data-testid="link-nav-schemes"
+              >
+                <ShieldCheck className="w-4 h-4" />
+                {t('manage_schemes')}
+              </Link>
+            </nav>
+            
 
             <div className="flex items-center gap-2 ml-4 pl-4 border-l">
               <Globe className="w-4 h-4 text-muted-foreground" />
@@ -71,26 +82,37 @@ export function Layout({ children }: { children: React.ReactNode }) {
         {/* Mobile Menu */}
         {menuOpen && (
           <div className="md:hidden border-b bg-background px-4 py-4 space-y-4 shadow-lg animate-slide-up">
-            {profileId && (
-              <nav className="flex flex-col space-y-3">
-                <Link 
-                  href={`/dashboard/${profileId}`}
-                  className={`flex items-center gap-2 px-3 py-2 rounded-md ${location.startsWith('/dashboard') ? 'bg-primary/10 text-primary' : 'text-muted-foreground hover:bg-muted'}`}
-                  onClick={() => setMenuOpen(false)}
-                >
-                  <LayoutDashboard className="w-5 h-5" />
-                  {t('dashboard')}
-                </Link>
-                <Link 
-                  href={`/applications/${profileId}`}
-                  className={`flex items-center gap-2 px-3 py-2 rounded-md ${location.startsWith('/applications') ? 'bg-primary/10 text-primary' : 'text-muted-foreground hover:bg-muted'}`}
-                  onClick={() => setMenuOpen(false)}
-                >
-                  <FileText className="w-5 h-5" />
-                  {t('applications')}
-                </Link>
-              </nav>
-            )}
+            <nav className="flex flex-col space-y-3">
+              {profileId && (
+                <>
+                  <Link 
+                    href={`/dashboard/${profileId}`}
+                    className={`flex items-center gap-2 px-3 py-2 rounded-md ${location.startsWith('/dashboard') ? 'bg-primary/10 text-primary' : 'text-muted-foreground hover:bg-muted'}`}
+                    onClick={() => setMenuOpen(false)}
+                  >
+                    <LayoutDashboard className="w-5 h-5" />
+                    {t('dashboard')}
+                  </Link>
+                  <Link 
+                    href={`/applications/${profileId}`}
+                    className={`flex items-center gap-2 px-3 py-2 rounded-md ${location.startsWith('/applications') ? 'bg-primary/10 text-primary' : 'text-muted-foreground hover:bg-muted'}`}
+                    onClick={() => setMenuOpen(false)}
+                  >
+                    <FileText className="w-5 h-5" />
+                    {t('applications')}
+                  </Link>
+                </>
+              )}
+              <Link 
+                href="/schemes"
+                className={`flex items-center gap-2 px-3 py-2 rounded-md ${location.startsWith('/schemes') ? 'bg-primary/10 text-primary' : 'text-muted-foreground hover:bg-muted'}`}
+                onClick={() => setMenuOpen(false)}
+                data-testid="link-nav-schemes-mobile"
+              >
+                <ShieldCheck className="w-5 h-5" />
+                {t('manage_schemes')}
+              </Link>
+            </nav>
             <div className="px-3 pt-3 border-t flex flex-col gap-2">
               <label className="text-xs text-muted-foreground uppercase tracking-wider font-semibold">Language / भाषा</label>
               <select 
