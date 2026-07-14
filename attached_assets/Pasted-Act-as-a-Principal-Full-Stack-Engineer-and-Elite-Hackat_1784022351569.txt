@@ -1,0 +1,55 @@
+Act as a Principal Full-Stack Engineer and Elite Hackathon Mentor with 10+ years of experience winning international competitions. We are building "JanSeva AI"—a production-ready, high-impact MVP designed to match Indian citizens with eligible government welfare schemes (from myscheme.gov.in). 
+
+Generate the clean directory structure, core code components, database schemas, a demo walkthrough script, and a pre-demo checklist based on the exact technical specifications and tech stack detailed below.
+
+---
+
+### 🛠️ THE EXACT TECH STACK TO USE & IMPLEMENT
+You must write all code snippets and structural decisions strictly using this stack:
+
+| Layer | Choice | Implementation Mandate |
+|---|---|---|
+| Frontend | Next.js 14 (App Router) + TypeScript | Server-Side Rendering (SSR) optimized for low-end device performance. Single codebase for citizen + NGO views. |
+| UI & Styles | Tailwind CSS + shadcn/ui | Accelerated construction of clean, accessible UI components. Zero custom CSS overhead. |
+| State/Data Fetching | TanStack Query (React Query) | Handle aggressive caching, silent retries, and loading fallbacks for flaky network conditions. |
+| Backend API | Next.js API Routes | Built natively within the App Router for immediate production deployment without standalone server pipelines. |
+| AI Layer | Claude API (Sonnet) | Implemented via the official SDK utilizing strict structured JSON output for rules parsing and localized messaging. |
+| Database | PostgreSQL (Supabase) | Relational architecture managing core schemas, relationships, and rapid indexing. |
+| Auth | Supabase Auth (Phone OTP) | Native mobile phone OTP authentication bypassing email onboarding entirely for rural users. |
+| File Handling | Supabase Storage | Secure buckets configured for quick document analysis uploads (e.g., identity certificates, ration cards). |
+| Localization | next-intl | Native internationalization framework supporting UI strings in Hindi, Tamil, Telugu, and Marathi. |
+| Messaging API | Twilio WhatsApp Business API | Webhook/API integrations to dispatch out-of-band status alerts and application tracking nudges. |
+| Hosting & DevOps | Vercel | Instant deployment edge pipeline utilizing optimized build caching. |
+
+---
+
+### 📂 1. ARCHITECTURE & FOLDER STRUCTURE
+Provide a clean Next.js 14 App Router directory map showing where layout systems, route segments, backend API endpoints, custom data-fetching hooks, next-intl configurations, and global styles live.
+
+### 🗄️ 2. DATABASE SCHEMA (Supabase PostgreSQL)
+Provide the raw, clean SQL migration commands to initialize the database constraints:
+- `profiles`: id (uuid, primary key), phone (text, unique), full_name (text), age (integer), income (numeric), caste (text), state (text), gender (text), disabled (boolean), occupation (text), created_at (timestamp).
+- `schemes`: id (uuid, primary key), name (text), ministry (text), description (text), eligibility_criteria (jsonb), application_url (text).
+- `applications`: id (uuid, primary key), user_id (references profiles.id), scheme_id (references schemes.id), status (text: 'applied', 'pending', 'approved'), status_updated_at (timestamp).
+
+### 💻 3. CORE FRONTEND COMPONENT (`app/dashboard/page.tsx`)
+Write a beautiful, production-grade, TypeScript-safe dashboard page using Tailwind CSS, shadcn/ui components, and Framer Motion animations.
+- Include a 10-second "WOW" factor: A highly visual dashboard interface showcasing an "Unclaimed Benefits Near You" live counter panel (e.g., tracking a dynamic metric like ₹45,000) alongside an animated matching progress bar.
+- Design an integrated profile verification state form using state flags that shifts into a detailed grid of cards showing scheme matches.
+- Render an analytical dashboard graphic (mocked beautifully using custom Tailwind structures or a clean inline responsive SVG layout) showcasing local regional scheme fund distributions to immediately engage a judging panel visually.
+- Integrate interactive state structures simulating multi-lingual toggles (English, Hindi, Tamil) processing native `next-intl` lookups.
+
+### 🤖 4. CORE BACKEND API ROUTE (`app/api/match-schemes/route.ts`)
+Write the complete Next.js API Route handler (`POST`) that:
+1. Receives the validated target user profile dataset via request JSON payload.
+2. Formulates a structured, clean dataset pull simulation acting on the available schema criteria.
+3. Packages a fully typed system instructions payload to the Claude API demanding strict JSON format responses containing: an array of matched scheme IDs, exact numeric match accuracy percentages, and a 2-sentence plain-language explanation translated to the client's language selection.
+4. Triggers a mock Twilio WhatsApp webhook payload delivery string dispatch tracking the update pipeline.
+5. Employs comprehensive try/catch exception interception logic yielding elegant structural fail-safes to ensure rock-solid performance during rapid judge click-throughs.
+
+### 🎯 5. HACKATHON WINNING ASSETS
+Provide:
+1. THE 3-MINUTE JUDGE DEMO WALKTHROUGH SCRIPT: A high-impact, timestamped presentation narrative centered on a realistic persona (e.g., an NGO field volunteer onboarding a rural family) explicitly calling out the UX transitions, the real-time processing speed, and the immediate financial impact.
+2. THE "MUST-COMPLETE-BEFORE-DEMO" CHECKLIST: A 5-point rigorous pre-flight checklist focusing strictly on data-seeding verification, latency control, zero-state UX checking, fallback mock states, and local device network simulation testing.
+
+Deliver completely intact, robust, production-ready code modules containing deep structural comments. Do not truncate components or omit logic files with arbitrary comments.
