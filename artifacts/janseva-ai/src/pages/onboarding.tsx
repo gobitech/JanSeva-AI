@@ -7,7 +7,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Phone, CheckCircle2, UserCircle2, Briefcase, MapPin, Loader2, ArrowRight } from 'lucide-react';
-import { useCreateProfile } from '@workspace/api-client-react';
+import { useCreateProfile, getProfileByPhone } from '@workspace/api-client-react';
 
 export default function Onboarding() {
   const { t } = useLanguage();
@@ -18,6 +18,7 @@ export default function Onboarding() {
   const [step, setStep] = useState<1 | 2 | 3>(1);
   const [phone, setPhone] = useState('');
   const [otp, setOtp] = useState('');
+  const [lookingUp, setLookingUp] = useState(false);
   
   // Profile form state
   const [formData, setFormData] = useState({
@@ -38,10 +39,24 @@ export default function Onboarding() {
     }
   };
 
-  const handleOtpSubmit = (e: React.FormEvent) => {
+  const handleOtpSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (otp.length === 6) {
+    if (otp.length !== 6) return;
+
+    // Idempotency: a phone number that already has a profile is a returning
+    // citizen -- skip the profile form entirely and drop them straight back
+    // into their dashboard with their existing history intact, instead of
+    // making them re-enter details and overwrite what's on file.
+    setLookingUp(true);
+    try {
+      const existing = await getProfileByPhone(phone);
+      setProfileId(existing.id);
+      setLocation(`/dashboard/${existing.id}`);
+    } catch {
+      // No profile for this number yet -- proceed to collect details.
       setStep(3);
+    } finally {
+      setLookingUp(false);
     }
   };
 
@@ -156,13 +171,21 @@ export default function Onboarding() {
               </div>
             </CardContent>
             <CardFooter className="flex-col gap-3">
-              <Button type="submit" className="w-full h-12 text-lg group" disabled={otp.length < 6}>
-                {t('verify_proceed')}
+              <Button type="submit" className="w-full h-12 text-lg group" disabled={otp.length < 6 || lookingUp}>
+                {lookingUp ? (
+                  <>
+                    <Loader2 className="w-5 h-5 mr-2 animate-spin" />
+                    {t('checking_number')}
+                  </>
+                ) : (
+                  t('verify_proceed')
+                )}
               </Button>
               <button 
                 type="button" 
                 onClick={() => setStep(1)} 
-                className="text-sm text-muted-foreground hover:text-primary transition-colors"
+                disabled={lookingUp}
+                className="text-sm text-muted-foreground hover:text-primary transition-colors disabled:opacity-50"
               >
                 Change mobile number
               </button>

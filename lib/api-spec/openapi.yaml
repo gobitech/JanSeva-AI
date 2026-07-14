@@ -72,6 +72,26 @@ paths:
                 $ref: "#/components/schemas/Profile"
         "404":
           description: Not found
+  /profiles/by-phone/{phone}:
+    get:
+      operationId: getProfileByPhone
+      tags: [profiles]
+      summary: Look up a citizen profile by phone number, for resuming an existing session
+      parameters:
+        - name: phone
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Profile"
+        "404":
+          description: Not found
   /schemes:
     get:
       operationId: listSchemes

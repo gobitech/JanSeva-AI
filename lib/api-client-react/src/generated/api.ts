@@ -288,6 +288,83 @@ export function useGetProfile<TData = Awaited<ReturnType<typeof getProfile>>, TE
 
 
 
+export const getGetProfileByPhoneUrl = (phone: string,) => {
+
+
+
+
+  return `/api/profiles/by-phone/${phone}`
+}
+
+/**
+ * @summary Look up a citizen profile by phone number, for resuming an existing session
+ */
+export const getProfileByPhone = async (phone: string, options?: RequestInit): Promise<Profile> => {
+
+  return customFetch<Profile>(getGetProfileByPhoneUrl(phone),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetProfileByPhoneQueryKey = (phone: string,) => {
+    return [
+    `/api/profiles/by-phone/${phone}`
+    ] as const;
+    }
+
+
+export const getGetProfileByPhoneQueryOptions = <TData = Awaited<ReturnType<typeof getProfileByPhone>>, TError = ErrorType<void>>(phone: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getProfileByPhone>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetProfileByPhoneQueryKey(phone);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getProfileByPhone>>> = ({ signal }) => getProfileByPhone(phone, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: phone !== null && phone !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getProfileByPhone>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetProfileByPhoneQueryResult = NonNullable<Awaited<ReturnType<typeof getProfileByPhone>>>
+export type GetProfileByPhoneQueryError = ErrorType<void>
+
+
+/**
+ * @summary Look up a citizen profile by phone number, for resuming an existing session
+ */
+
+export function useGetProfileByPhone<TData = Awaited<ReturnType<typeof getProfileByPhone>>, TError = ErrorType<void>>(
+ phone: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getProfileByPhone>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetProfileByPhoneQueryOptions(phone,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
 export const getListSchemesUrl = () => {
 
 

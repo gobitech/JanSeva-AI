@@ -1,14 +1,27 @@
 import { Link, useLocation } from 'wouter';
 import { useLanguage } from '@/lib/i18n';
 import { useStore } from '@/lib/store';
-import { Leaf, Menu, X, LayoutDashboard, FileText, Globe, ShieldCheck } from 'lucide-react';
+import { useQueryClient } from '@tanstack/react-query';
+import { Leaf, Menu, X, LayoutDashboard, FileText, Globe, ShieldCheck, LogOut } from 'lucide-react';
 import { useState } from 'react';
 
 export function Layout({ children }: { children: React.ReactNode }) {
   const { language, setLanguage, t } = useLanguage();
-  const { profileId } = useStore();
-  const [location] = useLocation();
+  const { profileId, setProfileId } = useStore();
+  const [location, setLocation] = useLocation();
   const [menuOpen, setMenuOpen] = useState(false);
+  const queryClient = useQueryClient();
+
+  // Logout / switch account: this app has no server-side session -- phone
+  // number + the locally-cached profileId is the whole "auth" state. So
+  // logging out just means forgetting that id and dropping any cached
+  // query data tied to it, then sending the citizen back to phone entry.
+  const handleLogout = () => {
+    setProfileId(null);
+    queryClient.clear();
+    setMenuOpen(false);
+    setLocation('/');
+  };
 
   return (
     <div className="min-h-screen bg-background font-sans text-foreground flex flex-col">
@@ -69,6 +82,17 @@ export function Layout({ children }: { children: React.ReactNode }) {
                 <option value="mr">मराठी</option>
               </select>
             </div>
+
+            {profileId && (
+              <button
+                onClick={handleLogout}
+                className="flex items-center gap-2 text-sm font-medium text-muted-foreground hover:text-destructive transition-colors ml-2 pl-2 border-l"
+                data-testid="button-logout"
+              >
+                <LogOut className="w-4 h-4" />
+                {t('logout')}
+              </button>
+            )}
           </div>
 
           <button 
@@ -112,6 +136,16 @@ export function Layout({ children }: { children: React.ReactNode }) {
                 <ShieldCheck className="w-5 h-5" />
                 {t('manage_schemes')}
               </Link>
+              {profileId && (
+                <button
+                  onClick={handleLogout}
+                  className="flex items-center gap-2 px-3 py-2 rounded-md text-destructive hover:bg-destructive/10 text-left"
+                  data-testid="button-logout-mobile"
+                >
+                  <LogOut className="w-5 h-5" />
+                  {t('switch_account')}
+                </button>
+              )}
             </nav>
             <div className="px-3 pt-3 border-t flex flex-col gap-2">
               <label className="text-xs text-muted-foreground uppercase tracking-wider font-semibold">Language / भाषा</label>

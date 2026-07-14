@@ -79,6 +79,28 @@ export const GetProfileResponse = zod.object({
 
 
 /**
+ * @summary Look up a citizen profile by phone number, for resuming an existing session
+ */
+export const GetProfileByPhoneParams = zod.object({
+  "phone": zod.coerce.string()
+})
+
+export const GetProfileByPhoneResponse = zod.object({
+  "id": zod.string(),
+  "phone": zod.string(),
+  "fullName": zod.string(),
+  "age": zod.number(),
+  "income": zod.number(),
+  "caste": zod.string(),
+  "state": zod.string(),
+  "gender": zod.string(),
+  "disabled": zod.boolean(),
+  "occupation": zod.string(),
+  "createdAt": zod.coerce.date()
+})
+
+
+/**
  * @summary List all welfare schemes
  */
 export const ListSchemesResponseItem = zod.object({

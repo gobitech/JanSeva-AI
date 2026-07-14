@@ -80,6 +80,10 @@ const dict: Dictionary = {
     scheme_created: "Scheme added to the catalog",
     existing_schemes: "Current Scheme Catalog",
     no_schemes_yet: "No schemes yet. Add the first one below.",
+    logout: "Logout",
+    switch_account: "Switch Account",
+    checking_number: "Checking your number...",
+    welcome_back: "Welcome back! Taking you to your dashboard.",
   },
   hi: {
     app_name: "जनसेवा AI",

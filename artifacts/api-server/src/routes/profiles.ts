@@ -1,7 +1,14 @@
 import { Router, type IRouter } from "express";
 import { eq } from "drizzle-orm";
 import { db, profilesTable } from "@workspace/db";
-import { CreateProfileBody, CreateProfileResponse, GetProfileParams, GetProfileResponse } from "@workspace/api-zod";
+import {
+  CreateProfileBody,
+  CreateProfileResponse,
+  GetProfileParams,
+  GetProfileResponse,
+  GetProfileByPhoneParams,
+  GetProfileByPhoneResponse,
+} from "@workspace/api-zod";
 
 const router: IRouter = Router();
 
@@ -34,6 +41,26 @@ router.post("/profiles", async (req, res): Promise<void> => {
     })
     .returning();
   res.status(201).json(CreateProfileResponse.parse(profile));
+});
+
+// Lookup by phone lets the onboarding flow check for an existing citizen
+// before asking them to fill the profile form again -- a returning user
+// (same phone, new device, or after a logout) should be dropped straight
+// back into their dashboard with their historical data intact.
+router.get("/profiles/by-phone/:phone", async (req, res): Promise<void> => {
+  const params = GetProfileByPhoneParams.safeParse(req.params);
+  if (!params.success) {
+    res.status(400).json({ error: params.error.message });
+    return;
+  }
+
+  const [profile] = await db.select().from(profilesTable).where(eq(profilesTable.phone, params.data.phone));
+  if (!profile) {
+    res.status(404).json({ error: "Profile not found" });
+    return;
+  }
+
+  res.json(GetProfileByPhoneResponse.parse(profile));
 });
 
 router.get("/profiles/:id", async (req, res): Promise<void> => {
