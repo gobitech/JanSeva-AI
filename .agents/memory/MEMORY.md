@@ -1,0 +1,2 @@
+- [OpenAPI uuid format breaks zod codegen](openapi-uuid-format-zod-v3.md) — never use `format: uuid` in openapi.yaml on this stack; the pinned zod v3 has no `.uuid()`.
+- [Adapting out-of-platform hackathon specs](adapting-hackathon-specs-to-platform.md) — how to substitute Next.js/Supabase/Twilio-style specs with this repo's real stack.

@@ -10,6 +10,16 @@ servers:
 tags:
   - name: health
     description: Health operations
+  - name: profiles
+    description: Citizen profile operations
+  - name: schemes
+    description: Government welfare scheme catalog
+  - name: matching
+    description: AI-powered scheme matching
+  - name: applications
+    description: Scheme application tracking
+  - name: dashboard
+    description: Dashboard summary and analytics
 paths:
   /healthz:
     get:
@@ -24,6 +34,178 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+  /profiles:
+    post:
+      operationId: createProfile
+      tags: [profiles]
+      summary: Create a citizen profile
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProfileInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Profile"
+  /profiles/{id}:
+    get:
+      operationId: getProfile
+      tags: [profiles]
+      summary: Get a citizen profile by id
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Profile"
+        "404":
+          description: Not found
+  /schemes:
+    get:
+      operationId: listSchemes
+      tags: [schemes]
+      summary: List all welfare schemes
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Scheme"
+  /schemes/{id}:
+    get:
+      operationId: getScheme
+      tags: [schemes]
+      summary: Get a scheme by id
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Scheme"
+        "404":
+          description: Not found
+  /match-schemes:
+    post:
+      operationId: matchSchemes
+      tags: [matching]
+      summary: Run AI matching for a profile against the scheme catalog
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MatchRequestInput"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MatchResult"
+        "404":
+          description: Profile not found
+  /applications:
+    get:
+      operationId: listApplications
+      tags: [applications]
+      summary: List applications for a profile
+      parameters:
+        - name: profileId
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ApplicationWithScheme"
+  /applications/{id}/status:
+    patch:
+      operationId: updateApplicationStatus
+      tags: [applications]
+      summary: Update the status of an application
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ApplicationStatusUpdate"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Application"
+        "404":
+          description: Not found
+  /dashboard-summary/{profileId}:
+    get:
+      operationId: getDashboardSummary
+      tags: [dashboard]
+      summary: Get dashboard summary metrics for a profile
+      parameters:
+        - name: profileId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardSummary"
+        "404":
+          description: Not found
+  /regional-stats:
+    get:
+      operationId: getRegionalStats
+      tags: [dashboard]
+      summary: Get regional welfare fund distribution stats
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/RegionalStat"
 components:
   schemas:
     HealthStatus:
@@ -33,4 +215,186 @@ components:
           type: string
       required:
         - status
-
+    Profile:
+      type: object
+      required:
+        [id, phone, fullName, age, income, caste, state, gender, disabled, occupation, createdAt]
+      properties:
+        id:
+          type: string
+        phone:
+          type: string
+        fullName:
+          type: string
+        age:
+          type: integer
+        income:
+          type: number
+        caste:
+          type: string
+        state:
+          type: string
+        gender:
+          type: string
+        disabled:
+          type: boolean
+        occupation:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+    ProfileInput:
+      type: object
+      required: [phone, fullName, age, income, caste, state, gender, disabled, occupation]
+      properties:
+        phone:
+          type: string
+          minLength: 10
+        fullName:
+          type: string
+          minLength: 1
+        age:
+          type: integer
+          minimum: 0
+        income:
+          type: number
+          minimum: 0
+        caste:
+          type: string
+        state:
+          type: string
+        gender:
+          type: string
+        disabled:
+          type: boolean
+        occupation:
+          type: string
+    Scheme:
+      type: object
+      required: [id, name, ministry, description, eligibilityCriteria, applicationUrl]
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        ministry:
+          type: string
+        description:
+          type: string
+        eligibilityCriteria:
+          type: object
+          additionalProperties: true
+        applicationUrl:
+          type: string
+    MatchRequestInput:
+      type: object
+      required: [profileId, language]
+      properties:
+        profileId:
+          type: string
+        language:
+          type: string
+          enum: [en, hi, ta, te, mr]
+    SchemeMatch:
+      type: object
+      required: [schemeId, schemeName, ministry, matchAccuracy, explanation, estimatedBenefit]
+      properties:
+        schemeId:
+          type: string
+        schemeName:
+          type: string
+        ministry:
+          type: string
+        matchAccuracy:
+          type: number
+        explanation:
+          type: string
+        estimatedBenefit:
+          type: number
+    MatchResult:
+      type: object
+      required: [matches, unclaimedAmount, whatsappDispatch]
+      properties:
+        matches:
+          type: array
+          items:
+            $ref: "#/components/schemas/SchemeMatch"
+        unclaimedAmount:
+          type: number
+        whatsappDispatch:
+          type: string
+    Application:
+      type: object
+      required: [id, userId, schemeId, status, statusUpdatedAt]
+      properties:
+        id:
+          type: string
+        userId:
+          type: string
+        schemeId:
+          type: string
+        status:
+          type: string
+          enum: [applied, pending, approved]
+        statusUpdatedAt:
+          type: string
+          format: date-time
+    ApplicationWithScheme:
+      type: object
+      required:
+        [id, userId, schemeId, status, statusUpdatedAt, schemeName, ministry, matchAccuracy, estimatedBenefit]
+      properties:
+        id:
+          type: string
+        userId:
+          type: string
+        schemeId:
+          type: string
+        status:
+          type: string
+          enum: [applied, pending, approved]
+        statusUpdatedAt:
+          type: string
+          format: date-time
+        schemeName:
+          type: string
+        ministry:
+          type: string
+        matchAccuracy:
+          type: number
+        estimatedBenefit:
+          type: number
+    ApplicationStatusUpdate:
+      type: object
+      required: [status]
+      properties:
+        status:
+          type: string
+          enum: [applied, pending, approved]
+    DashboardSummary:
+      type: object
+      required:
+        [unclaimedAmount, totalMatches, appliedCount, pendingCount, approvedCount, totalPotentialBenefit]
+      properties:
+        unclaimedAmount:
+          type: number
+        totalMatches:
+          type: integer
+        appliedCount:
+          type: integer
+        pendingCount:
+          type: integer
+        approvedCount:
+          type: integer
+        totalPotentialBenefit:
+          type: number
+    RegionalStat:
+      type: object
+      required: [state, fundDistributed, beneficiaries]
+      properties:
+        state:
+          type: string
+        fundDistributed:
+          type: number
+        beneficiaries:
+          type: integer
