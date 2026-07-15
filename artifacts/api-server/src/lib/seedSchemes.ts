@@ -2,7 +2,6 @@ import { db, schemesTable } from "@workspace/db";
 import { logger } from "./logger";
 
 // Seed dataset modeled on real myscheme.gov.in-style welfare schemes.
-// Kept small (8 schemes) so first-load matching stays fast and legible.
 const SEED_SCHEMES: Array<{
   name: string;
   ministry: string;
@@ -74,14 +73,179 @@ const SEED_SCHEMES: Array<{
     eligibilityCriteria: { minAge: 18, maxAge: 40, occupation: ["unorganised", "self-employed", "labourer"] },
     applicationUrl: "https://npscra.nsdl.co.in/scheme-details.php",
   },
+
+  // --- Central government schemes for farmers, low-income, and poor households ---
+  {
+    name: "Pradhan Mantri Fasal Bima Yojana",
+    ministry: "Ministry of Agriculture & Farmers Welfare",
+    description:
+      "Low-premium crop insurance covering yield losses from natural calamities, pests, and diseases, with farmers paying as little as 1.5-2% of the sum insured.",
+    eligibilityCriteria: { occupation: ["farmer"] },
+    applicationUrl: "https://pmfby.gov.in",
+  },
+  {
+    name: "Kisan Credit Card Scheme",
+    ministry: "Ministry of Agriculture & Farmers Welfare",
+    description:
+      "Provides farmers with timely, low-interest credit for crop cultivation, post-harvest expenses, and allied farming activities through a single revolving credit line.",
+    eligibilityCriteria: { occupation: ["farmer"] },
+    applicationUrl: "https://www.myscheme.gov.in/schemes/kcc",
+  },
+  {
+    name: "Pradhan Mantri Kisan Maandhan Yojana",
+    ministry: "Ministry of Agriculture & Farmers Welfare",
+    description:
+      "A voluntary pension scheme for small and marginal farmers, guaranteeing Rs. 3,000 per month after age 60 in exchange for a small monthly contribution.",
+    eligibilityCriteria: { occupation: ["farmer"], minAge: 18, maxAge: 40, maxIncome: 200000 },
+    applicationUrl: "https://maandhan.in/pmkmy",
+  },
+  {
+    name: "Rashtriya Krishi Vikas Yojana",
+    ministry: "Ministry of Agriculture & Farmers Welfare",
+    description:
+      "State-implemented funding for farm infrastructure, modernization, and value-addition projects that raise farmer incomes and agricultural productivity.",
+    eligibilityCriteria: { occupation: ["farmer"] },
+    applicationUrl: "https://rkvy.nic.in",
+  },
+  {
+    name: "Soil Health Card Scheme",
+    ministry: "Ministry of Agriculture & Farmers Welfare",
+    description:
+      "Provides farmers a free soil health report every two years with crop-wise nutrient and fertilizer recommendations to improve yield and reduce input costs.",
+    eligibilityCriteria: { occupation: ["farmer"] },
+    applicationUrl: "https://soilhealth.dac.gov.in",
+  },
+  {
+    name: "Pradhan Mantri Krishi Sinchayee Yojana",
+    ministry: "Ministry of Agriculture & Farmers Welfare",
+    description:
+      "Subsidizes drip and sprinkler irrigation equipment and expands water access for farms, helping farmers achieve 'more crop per drop'.",
+    eligibilityCriteria: { occupation: ["farmer"], maxIncome: 300000 },
+    applicationUrl: "https://pmksy.gov.in",
+  },
+  {
+    name: "Antyodaya Anna Yojana",
+    ministry: "Ministry of Consumer Affairs, Food & Public Distribution",
+    description:
+      "Provides the poorest of poor households 35 kg of highly subsidized foodgrain per month through the public distribution system.",
+    eligibilityCriteria: { maxIncome: 100000 },
+    applicationUrl: "https://nfsa.gov.in",
+  },
+  {
+    name: "Pradhan Mantri Garib Kalyan Anna Yojana",
+    ministry: "Ministry of Consumer Affairs, Food & Public Distribution",
+    description:
+      "Provides free additional foodgrain (rice or wheat) every month to poor and vulnerable ration card holders on top of regular PDS quotas.",
+    eligibilityCriteria: { maxIncome: 150000 },
+    applicationUrl: "https://dfpd.gov.in/pmgkay.htm",
+  },
+  {
+    name: "Pradhan Mantri Jan Dhan Yojana",
+    ministry: "Ministry of Finance",
+    description:
+      "Offers zero-balance bank accounts with a RuPay debit card, accident insurance, and overdraft facility to bring low-income households into the formal banking system.",
+    eligibilityCriteria: { maxIncome: 250000 },
+    applicationUrl: "https://pmjdy.gov.in",
+  },
+  {
+    name: "Pradhan Mantri Suraksha Bima Yojana",
+    ministry: "Ministry of Finance",
+    description:
+      "Accidental death and disability insurance cover of Rs. 2 lakh for just Rs. 20 a year, aimed at low-income and unorganised sector workers.",
+    eligibilityCriteria: { minAge: 18, maxAge: 70, maxIncome: 300000 },
+    applicationUrl: "https://jansuraksha.gov.in/Forms-PMSBY.aspx",
+  },
+  {
+    name: "Pradhan Mantri Jeevan Jyoti Bima Yojana",
+    ministry: "Ministry of Finance",
+    description:
+      "Affordable life insurance cover of Rs. 2 lakh for a low annual premium, designed to protect low-income families against the loss of an earning member.",
+    eligibilityCriteria: { minAge: 18, maxAge: 50, maxIncome: 300000 },
+    applicationUrl: "https://jansuraksha.gov.in/Forms-PMJJBY.aspx",
+  },
+  {
+    name: "National Social Assistance Programme - Old Age Pension",
+    ministry: "Ministry of Rural Development",
+    description:
+      "Monthly pension support for elderly citizens living below the poverty line who have no regular means of financial support.",
+    eligibilityCriteria: { minAge: 60, maxIncome: 150000 },
+    applicationUrl: "https://nsap.nic.in",
+  },
+  {
+    name: "National Social Assistance Programme - Widow Pension",
+    ministry: "Ministry of Rural Development",
+    description:
+      "Monthly pension assistance for widows from below-poverty-line households to provide basic financial security.",
+    eligibilityCriteria: { gender: ["female"], minAge: 40, maxIncome: 150000 },
+    applicationUrl: "https://nsap.nic.in",
+  },
+  {
+    name: "Deendayal Antyodaya Yojana - National Rural Livelihood Mission",
+    ministry: "Ministry of Rural Development",
+    description:
+      "Organizes rural poor women into self-help groups and provides them low-interest credit, skill training, and market linkages to build sustainable livelihoods.",
+    eligibilityCriteria: { gender: ["female"], maxIncome: 200000, states: ["rural"] },
+    applicationUrl: "https://aajeevika.gov.in",
+  },
+  {
+    name: "Mahatma Gandhi National Rural Employment Guarantee Act (MGNREGA)",
+    ministry: "Ministry of Rural Development",
+    description:
+      "Legally guarantees 100 days of paid unskilled manual work per year to every rural household, providing a income safety net for poor and landless families.",
+    eligibilityCriteria: { maxIncome: 200000, states: ["rural"] },
+    applicationUrl: "https://nrega.nic.in",
+  },
+  {
+    name: "Interest Subvention Scheme for Farmers",
+    ministry: "Ministry of Agriculture & Farmers Welfare",
+    description:
+      "Reduces the effective interest rate on short-term crop loans up to Rs. 3 lakh to as low as 4% per year for farmers who repay on time.",
+    eligibilityCriteria: { occupation: ["farmer"] },
+    applicationUrl: "https://www.myscheme.gov.in/schemes/mish",
+  },
+  {
+    name: "Formation and Promotion of Farmer Producer Organizations",
+    ministry: "Ministry of Agriculture & Farmers Welfare",
+    description:
+      "Financial and handholding support to help small and marginal farmers form collectives (FPOs) that improve bargaining power, input access, and market prices.",
+    eligibilityCriteria: { occupation: ["farmer"], maxIncome: 250000 },
+    applicationUrl: "https://sfacindia.com/FPO-Scheme.aspx",
+  },
+  {
+    name: "Paramparagat Krishi Vikas Yojana",
+    ministry: "Ministry of Agriculture & Farmers Welfare",
+    description:
+      "Financial support and training for farmer clusters to shift to organic farming practices, with assistance for certification and market linkage.",
+    eligibilityCriteria: { occupation: ["farmer"] },
+    applicationUrl: "https://pgsindia-ncof.gov.in",
+  },
+  {
+    name: "Pradhan Mantri Matsya Sampada Yojana",
+    ministry: "Ministry of Fisheries, Animal Husbandry & Dairying",
+    description:
+      "Funding support for fish farmers and fishing communities to modernize infrastructure, boost production, and increase incomes from fisheries.",
+    eligibilityCriteria: { occupation: ["fisherman", "farmer"], maxIncome: 250000 },
+    applicationUrl: "https://pmmsy.dof.gov.in",
+  },
+  {
+    name: "Stand-Up India Scheme",
+    ministry: "Ministry of Finance",
+    description:
+      "Bank loans between Rs. 10 lakh and Rs. 1 crore for setting up a new enterprise, reserved for women and SC/ST entrepreneurs from low-income backgrounds.",
+    eligibilityCriteria: { caste: ["sc", "st"], maxIncome: 300000 },
+    applicationUrl: "https://www.standupmitra.in",
+  },
 ];
 
 export async function ensureSchemesSeeded(): Promise<void> {
-  const existing = await db.select({ id: schemesTable.id }).from(schemesTable).limit(1);
-  if (existing.length > 0) {
+  const existing = await db.select({ name: schemesTable.name }).from(schemesTable);
+  const existingNames = new Set(existing.map((s) => s.name));
+
+  const missing = SEED_SCHEMES.filter((s) => !existingNames.has(s.name));
+  if (missing.length === 0) {
     return;
   }
 
-  await db.insert(schemesTable).values(SEED_SCHEMES);
-  logger.info({ count: SEED_SCHEMES.length }, "Seeded welfare schemes");
+  await db.insert(schemesTable).values(missing);
+  logger.info({ count: missing.length }, "Seeded welfare schemes");
 }
