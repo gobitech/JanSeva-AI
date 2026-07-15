@@ -173,7 +173,8 @@ export const MatchSchemesResponse = zod.object({
   "ministry": zod.string(),
   "matchAccuracy": zod.number(),
   "explanation": zod.string(),
-  "estimatedBenefit": zod.number()
+  "estimatedBenefit": zod.number(),
+  "requiredDocuments": zod.array(zod.string())
 })),
   "unclaimedAmount": zod.number(),
   "whatsappDispatch": zod.string()

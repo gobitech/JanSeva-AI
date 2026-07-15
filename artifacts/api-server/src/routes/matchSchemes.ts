@@ -1,11 +1,36 @@
 import { Router, type IRouter } from "express";
 import { eq } from "drizzle-orm";
-import { db, profilesTable, schemesTable, applicationsTable } from "@workspace/db";
+import {
+  db,
+  profilesTable,
+  schemesTable,
+  applicationsTable,
+} from "@workspace/db";
 import { MatchSchemesBody, MatchSchemesResponse } from "@workspace/api-zod";
 import { matchProfileToSchemes } from "../lib/matching";
 import { ensureSchemesSeeded } from "../lib/seedSchemes";
 
 const router: IRouter = Router();
+
+// Default identity documents most central schemes require, used only when a
+// scheme's eligibilityCriteria doesn't specify its own `requiredDocuments`
+// array (e.g. older seed rows created before this field existed).
+const DEFAULT_REQUIRED_DOCUMENTS = ["Aadhaar Card", "Income Certificate"];
+
+/** Pull the citizen-facing document checklist out of a scheme's JSONB eligibilityCriteria. */
+function getRequiredDocuments(eligibilityCriteria: unknown): string[] {
+  const criteria = eligibilityCriteria as
+    Record<string, unknown> | null | undefined;
+  const docs = criteria?.requiredDocuments;
+  if (
+    Array.isArray(docs) &&
+    docs.every((d) => typeof d === "string") &&
+    docs.length > 0
+  ) {
+    return docs;
+  }
+  return DEFAULT_REQUIRED_DOCUMENTS;
+}
 
 router.post("/match-schemes", async (req, res): Promise<void> => {
   const parsed = MatchSchemesBody.safeParse(req.body);
@@ -16,7 +41,10 @@ router.post("/match-schemes", async (req, res): Promise<void> => {
 
   const { profileId, language } = parsed.data;
 
-  const [profile] = await db.select().from(profilesTable).where(eq(profilesTable.id, profileId));
+  const [profile] = await db
+    .select()
+    .from(profilesTable)
+    .where(eq(profilesTable.id, profileId));
   if (!profile) {
     res.status(404).json({ error: "Profile not found" });
     return;
@@ -39,6 +67,7 @@ router.post("/match-schemes", async (req, res): Promise<void> => {
         matchAccuracy: m.matchAccuracy,
         explanation: m.explanation,
         estimatedBenefit: m.estimatedBenefit,
+        requiredDocuments: getRequiredDocuments(scheme.eligibilityCriteria),
       };
     })
     .filter((m): m is NonNullable<typeof m> => m !== null);
@@ -64,7 +93,10 @@ router.post("/match-schemes", async (req, res): Promise<void> => {
       });
   }
 
-  const unclaimedAmount = matches.reduce((sum, m) => sum + m.estimatedBenefit, 0);
+  const unclaimedAmount = matches.reduce(
+    (sum, m) => sum + m.estimatedBenefit,
+    0,
+  );
 
   // Mock WhatsApp Business API dispatch -- no real Twilio account is
   // connected, so we log and return the payload string that would have been
@@ -82,7 +114,9 @@ router.post("/match-schemes", async (req, res): Promise<void> => {
   });
   req.log.info({ whatsappDispatch }, "Mock WhatsApp dispatch");
 
-  res.json(MatchSchemesResponse.parse({ matches, unclaimedAmount, whatsappDispatch }));
+  res.json(
+    MatchSchemesResponse.parse({ matches, unclaimedAmount, whatsappDispatch }),
+  );
 });
 
 export default router;

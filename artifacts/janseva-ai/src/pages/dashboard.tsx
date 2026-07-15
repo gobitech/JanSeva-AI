@@ -12,7 +12,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter }
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import { Badge } from '@/components/ui/badge';
-import { IndianRupee, Sparkles, AlertCircle, ArrowRight, ShieldCheck, CheckCircle2, TrendingUp, Users } from 'lucide-react';
+import { IndianRupee, Sparkles, AlertCircle, ArrowRight, ShieldCheck, CheckCircle2, TrendingUp, Users, FileCheck2 } from 'lucide-react';
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell } from 'recharts';
 import type { SchemeMatch } from '@workspace/api-client-react/src/generated/api.schemas';
 
@@ -176,6 +176,28 @@ export default function Dashboard() {
                       {match.explanation}
                     </p>
                   </div>
+                  {/* Required Identity & Documents: pulled from the scheme's
+                      eligibilityCriteria.requiredDocuments (set server-side in
+                      matchSchemes.ts from the schemesTable JSONB column) so the
+                      citizen knows what to have ready before they apply. */}
+                  {match.requiredDocuments.length > 0 && (
+                    <div className="mb-4">
+                      <div className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground uppercase tracking-wider mb-2">
+                        <FileCheck2 className="w-3.5 h-3.5" />
+                        Required Identity &amp; Documents
+                      </div>
+                      <div className="flex flex-wrap gap-1.5">
+                        {match.requiredDocuments.map((doc: string) => (
+                          <span
+                            key={doc}
+                            className="bg-blue-50 text-blue-700 border border-blue-100 rounded-md text-xs px-2 py-1"
+                          >
+                            {doc}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  )}
                   <div className="flex items-center gap-2 text-primary font-bold text-xl mt-auto pt-2">
                     <IndianRupee className="w-5 h-5" />
                     {formatCurrency(match.estimatedBenefit)}

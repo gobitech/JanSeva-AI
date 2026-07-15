@@ -381,7 +381,7 @@ components:
           enum: [en, hi, ta, te, mr]
     SchemeMatch:
       type: object
-      required: [schemeId, schemeName, ministry, matchAccuracy, explanation, estimatedBenefit]
+      required: [schemeId, schemeName, ministry, matchAccuracy, explanation, estimatedBenefit, requiredDocuments]
       properties:
         schemeId:
           type: string
@@ -395,6 +395,10 @@ components:
           type: string
         estimatedBenefit:
           type: number
+        requiredDocuments:
+          type: array
+          items:
+            type: string
     MatchResult:
       type: object
       required: [matches, unclaimedAmount, whatsappDispatch]

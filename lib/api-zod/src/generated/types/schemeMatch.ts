@@ -13,4 +13,5 @@ export interface SchemeMatch {
   matchAccuracy: number;
   explanation: string;
   estimatedBenefit: number;
+  requiredDocuments: string[];
 }

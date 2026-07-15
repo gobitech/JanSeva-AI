@@ -1,0 +1,24 @@
+Act as a Principal Full-Stack Developer and UI/UX Engineer. We need to add an essential incremental feature to our "Schemes Recommended For You" section in our Next.js 14 + Supabase application.
+
+Please analyze the scheme results component and provide the exact code modifications required to display the mandatory document checklist for each recommended scheme.
+
+---
+
+### 📋 NEW FEATURE REQUIREMENT: DYNAMIC REQUIRED DETAILS COMPONENT
+- **UI Enhancement:** Within each individual government scheme card in the recommendations grid, integrate a clean, low-profile horizontal badge array or a bulleted checklist titled "Required Identity & Documents".
+- **Visual Design:** Use the established professional white-and-blue theme framework. Render document names in clear, high-contrast typography using soft light-blue pill badges (`bg-blue-50 text-blue-700 border border-blue-100 rounded-md text-xs px-2 py-1`).
+- **Dynamic Mapping:** Ensure the component dynamically pulls this data from the `eligibility_criteria` JSONB column in the database and renders the specific required identity fields—such as National Identity (Aadhaar), Tax Registration Card (PAN), Income Certificates, or Caste Certificates—necessary to apply for that specific program.
+
+---
+
+### 💻 REQUIRED CODE MODULE OUTPUTS
+
+Please deliver ONLY the code modifications needed for these files:
+
+1. **SCHEME RECOMMENDATION CARD (`components/scheme-card.tsx`):** 
+   Update this component to map through the scheme's required documentation metadata array. Display the fields cleanly on the card layout so the citizen immediately knows what verification steps are required before they click the "Apply" workflow.
+
+2. **DATABASE MOCK DATA SEED EXTENSION (`supabase/seed.sql` or equivalent JSON setup):**
+   Provide a brief example structure demonstrating how to update the `eligibility_criteria` JSONB schema object for your schemes to cleanly include a nested `"required_documents": ["Aadhaar", "PAN Card", "Income Certificate"]` array for rapid data fetching.
+
+Ensure strict TypeScript typing is maintained throughout the update, follow robust code encapsulation principles, and include helpful code inline comments outlining how the data maps from the Supabase client payload directly to the frontend badges. Use standard generic text variables to represent verification items within the template.
