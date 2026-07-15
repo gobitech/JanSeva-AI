@@ -20,6 +20,11 @@ export const applicationsTable = pgTable(
     matchAccuracy: numeric("match_accuracy", { mode: "number" }).notNull(),
     estimatedBenefit: numeric("estimated_benefit", { mode: "number" }).notNull(),
     statusUpdatedAt: timestamp("status_updated_at", { withTimezone: true }).notNull().defaultNow(),
+    // Set once the citizen gives explicit consent and we mock-submit their
+    // application to the myscheme.gov.in-style external portal. Null means
+    // it has never been submitted to the portal.
+    trackingReference: text("tracking_reference"),
+    portalSubmittedAt: timestamp("portal_submitted_at", { withTimezone: true }),
   },
   (table) => [uniqueIndex("applications_user_scheme_idx").on(table.userId, table.schemeId)],
 );

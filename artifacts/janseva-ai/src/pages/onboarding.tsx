@@ -1,4 +1,4 @@
-import { useState, useRef } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { useLocation } from 'wouter';
 import { useLanguage } from '@/lib/i18n';
 import { useStore } from '@/lib/store';
@@ -8,6 +8,8 @@ import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Phone, CheckCircle2, UserCircle2, Briefcase, MapPin, Loader2, ArrowRight } from 'lucide-react';
 import { useCreateProfile, getProfileByPhone } from '@workspace/api-client-react';
+
+const OTP_RESEND_SECONDS = 30;
 
 export default function Onboarding() {
   const { t } = useLanguage();
@@ -19,6 +21,19 @@ export default function Onboarding() {
   const [phone, setPhone] = useState('');
   const [otp, setOtp] = useState('');
   const [lookingUp, setLookingUp] = useState(false);
+  const [resendCountdown, setResendCountdown] = useState(OTP_RESEND_SECONDS);
+
+  // Demo-only OTP: no real SMS provider is connected, so no code is ever
+  // actually sent. This countdown just mirrors the real-world UX of a resend
+  // cooldown; any 6-digit code is accepted regardless of the timer.
+  useEffect(() => {
+    if (step !== 2) return;
+    setResendCountdown(OTP_RESEND_SECONDS);
+    const interval = setInterval(() => {
+      setResendCountdown((prev) => (prev > 0 ? prev - 1 : 0));
+    }, 1000);
+    return () => clearInterval(interval);
+  }, [step]);
   
   // Profile form state
   const [formData, setFormData] = useState({
@@ -168,6 +183,21 @@ export default function Onboarding() {
                   />
                 </div>
                 <p className="text-xs text-center text-muted-foreground">For demo purposes, any 6-digit code will work.</p>
+                <div className="text-center text-sm">
+                  {resendCountdown > 0 ? (
+                    <span className="text-muted-foreground">
+                      {t('resend_otp_in')} <span className="font-semibold text-foreground">0:{resendCountdown.toString().padStart(2, '0')}</span>
+                    </span>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => setResendCountdown(OTP_RESEND_SECONDS)}
+                      className="text-primary font-medium hover:underline"
+                    >
+                      {t('resend_otp')}
+                    </button>
+                  )}
+                </div>
               </div>
             </CardContent>
             <CardFooter className="flex-col gap-3">

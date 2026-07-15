@@ -28,6 +28,7 @@ import type {
   ListApplicationsParams,
   MatchRequestInput,
   MatchResult,
+  PortalSubmissionInput,
   Profile,
   ProfileInput,
   RegionalStat,
@@ -815,6 +816,78 @@ export const useUpdateApplicationStatus = <TError = ErrorType<void>,
         TContext
       > => {
       return useMutation(getUpdateApplicationStatusMutationOptions(options));
+    }
+
+export const getSubmitApplicationToPortalUrl = (id: string,) => {
+
+
+
+
+  return `/api/applications/${id}/submit-portal`
+}
+
+/**
+ * @summary Submit an application to the mocked myscheme.gov.in-style external portal, after explicit citizen consent
+ */
+export const submitApplicationToPortal = async (id: string,
+    portalSubmissionInput: PortalSubmissionInput, options?: RequestInit): Promise<Application> => {
+
+  return customFetch<Application>(getSubmitApplicationToPortalUrl(id),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(portalSubmissionInput)
+  }
+);}
+
+
+
+
+
+export const getSubmitApplicationToPortalMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof submitApplicationToPortal>>, TError,{id: string;data: BodyType<PortalSubmissionInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof submitApplicationToPortal>>, TError,{id: string;data: BodyType<PortalSubmissionInput>}, TContext> => {
+
+const mutationKey = ['submitApplicationToPortal'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof submitApplicationToPortal>>, {id: string;data: BodyType<PortalSubmissionInput>}> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  submitApplicationToPortal(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SubmitApplicationToPortalMutationResult = NonNullable<Awaited<ReturnType<typeof submitApplicationToPortal>>>
+    export type SubmitApplicationToPortalMutationBody = BodyType<PortalSubmissionInput>
+    export type SubmitApplicationToPortalMutationError = ErrorType<void>
+
+    /**
+ * @summary Submit an application to the mocked myscheme.gov.in-style external portal, after explicit citizen consent
+ */
+export const useSubmitApplicationToPortal = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof submitApplicationToPortal>>, TError,{id: string;data: BodyType<PortalSubmissionInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof submitApplicationToPortal>>,
+        TError,
+        {id: string;data: BodyType<PortalSubmissionInput>},
+        TContext
+      > => {
+      return useMutation(getSubmitApplicationToPortalMutationOptions(options));
     }
 
 export const getGetDashboardSummaryUrl = (profileId: string,) => {

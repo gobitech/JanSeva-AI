@@ -13,4 +13,6 @@ export interface Application {
   schemeId: string;
   status: ApplicationStatus;
   statusUpdatedAt: Date;
+  trackingReference?: string | null;
+  portalSubmittedAt?: Date | null;
 }

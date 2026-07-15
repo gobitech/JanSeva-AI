@@ -196,7 +196,9 @@ export const ListApplicationsResponseItem = zod.object({
   "schemeName": zod.string(),
   "ministry": zod.string(),
   "matchAccuracy": zod.number(),
-  "estimatedBenefit": zod.number()
+  "estimatedBenefit": zod.number(),
+  "trackingReference": zod.string().nullish(),
+  "portalSubmittedAt": zod.coerce.date().nullish()
 })
 export const ListApplicationsResponse = zod.array(ListApplicationsResponseItem)
 
@@ -217,7 +219,31 @@ export const UpdateApplicationStatusResponse = zod.object({
   "userId": zod.string(),
   "schemeId": zod.string(),
   "status": zod.enum(['applied', 'pending', 'approved']),
-  "statusUpdatedAt": zod.coerce.date()
+  "statusUpdatedAt": zod.coerce.date(),
+  "trackingReference": zod.string().nullish(),
+  "portalSubmittedAt": zod.coerce.date().nullish()
+})
+
+
+/**
+ * @summary Submit an application to the mocked myscheme.gov.in-style external portal, after explicit citizen consent
+ */
+export const SubmitApplicationToPortalParams = zod.object({
+  "id": zod.coerce.string()
+})
+
+export const SubmitApplicationToPortalBody = zod.object({
+  "consent": zod.boolean().describe('Must be true -- explicit citizen consent to transmit their profile data to the external scheme portal')
+})
+
+export const SubmitApplicationToPortalResponse = zod.object({
+  "id": zod.string(),
+  "userId": zod.string(),
+  "schemeId": zod.string(),
+  "status": zod.enum(['applied', 'pending', 'approved']),
+  "statusUpdatedAt": zod.coerce.date(),
+  "trackingReference": zod.string().nullish(),
+  "portalSubmittedAt": zod.coerce.date().nullish()
 })
 
 

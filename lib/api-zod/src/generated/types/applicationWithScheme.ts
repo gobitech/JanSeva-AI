@@ -17,4 +17,6 @@ export interface ApplicationWithScheme {
   ministry: string;
   matchAccuracy: number;
   estimatedBenefit: number;
+  trackingReference?: string | null;
+  portalSubmittedAt?: Date | null;
 }

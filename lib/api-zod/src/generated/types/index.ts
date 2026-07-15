@@ -18,6 +18,7 @@ export * from './listApplicationsParams';
 export * from './matchRequestInput';
 export * from './matchRequestInputLanguage';
 export * from './matchResult';
+export * from './portalSubmissionInput';
 export * from './profile';
 export * from './profileInput';
 export * from './regionalStat';

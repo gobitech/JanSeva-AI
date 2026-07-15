@@ -209,6 +209,34 @@ paths:
                 $ref: "#/components/schemas/Application"
         "404":
           description: Not found
+  /applications/{id}/submit-portal:
+    post:
+      operationId: submitApplicationToPortal
+      tags: [applications]
+      summary: Submit an application to the mocked myscheme.gov.in-style external portal, after explicit citizen consent
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PortalSubmissionInput"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Application"
+        "400":
+          description: Consent not given
+        "404":
+          description: Not found
   /dashboard-summary/{profileId}:
     get:
       operationId: getDashboardSummary
@@ -395,6 +423,13 @@ components:
         statusUpdatedAt:
           type: string
           format: date-time
+        trackingReference:
+          type: string
+          nullable: true
+        portalSubmittedAt:
+          type: string
+          format: date-time
+          nullable: true
     ApplicationWithScheme:
       type: object
       required:
@@ -420,6 +455,13 @@ components:
           type: number
         estimatedBenefit:
           type: number
+        trackingReference:
+          type: string
+          nullable: true
+        portalSubmittedAt:
+          type: string
+          format: date-time
+          nullable: true
     ApplicationStatusUpdate:
       type: object
       required: [status]
@@ -427,6 +469,13 @@ components:
         status:
           type: string
           enum: [applied, pending, approved]
+    PortalSubmissionInput:
+      type: object
+      required: [consent]
+      properties:
+        consent:
+          type: boolean
+          description: Must be true -- explicit citizen consent to transmit their profile data to the external scheme portal
     DashboardSummary:
       type: object
       required:

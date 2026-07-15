@@ -1,23 +1,36 @@
 import { useParams } from 'wouter';
+import { useState } from 'react';
 import { useLanguage } from '@/lib/i18n';
 import { formatCurrency } from '@/lib/utils';
+import { useToast } from '@/hooks/use-toast';
 import { 
   useListApplications, 
   useUpdateApplicationStatus,
+  useSubmitApplicationToPortal,
   getListApplicationsQueryKey
 } from '@workspace/api-client-react';
 import { useQueryClient } from '@tanstack/react-query';
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { CheckCircle2, Clock, FileText, ArrowRight, Activity, CalendarDays } from 'lucide-react';
-import type { ApplicationStatusUpdateStatus } from '@workspace/api-client-react/src/generated/api.schemas';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+  DialogFooter,
+} from '@/components/ui/dialog';
+import { CheckCircle2, Clock, FileText, ArrowRight, Activity, CalendarDays, Send, ShieldAlert, Copy } from 'lucide-react';
+import type { ApplicationStatusUpdateStatus, ApplicationWithScheme } from '@workspace/api-client-react/src/generated/api.schemas';
 import { format } from 'date-fns';
 
 export default function Applications() {
   const { profileId } = useParams<{ profileId: string }>();
   const { t } = useLanguage();
+  const { toast } = useToast();
   const queryClient = useQueryClient();
+  const [consentTarget, setConsentTarget] = useState<ApplicationWithScheme | null>(null);
   
   const { data: applications, isLoading } = useListApplications(
     { profileId: profileId || '' },
@@ -25,6 +38,32 @@ export default function Applications() {
   );
 
   const updateStatus = useUpdateApplicationStatus();
+  const submitToPortal = useSubmitApplicationToPortal();
+
+  const handleConfirmPortalSubmit = () => {
+    if (!consentTarget) return;
+    submitToPortal.mutate({
+      id: consentTarget.id,
+      data: { consent: true }
+    }, {
+      onSuccess: (data) => {
+        setConsentTarget(null);
+        queryClient.invalidateQueries({
+          queryKey: getListApplicationsQueryKey({ profileId: profileId || '' })
+        });
+        toast({
+          title: t('portal_submitted'),
+          description: `${t('tracking_reference')}: ${data.trackingReference}`,
+        });
+      },
+      onError: () => {
+        toast({
+          title: t('portal_submit_failed'),
+          variant: 'destructive',
+        });
+      }
+    });
+  };
 
   const handleAdvanceStatus = (appId: string, currentStatus: string) => {
     let nextStatus: ApplicationStatusUpdateStatus = 'pending';
@@ -102,6 +141,32 @@ export default function Applications() {
                         <span className="text-emerald-600 dark:text-emerald-400 font-bold">{formatCurrency(app.estimatedBenefit)}</span>
                       </div>
                     </div>
+
+                    {app.trackingReference ? (
+                      <div className="mt-4 flex items-center gap-2 text-sm bg-primary/5 border border-primary/20 rounded-lg px-3 py-2 w-fit">
+                        <ShieldAlert className="w-4 h-4 text-primary shrink-0" />
+                        <span className="text-muted-foreground">{t('tracking_reference')}:</span>
+                        <span className="font-mono font-semibold text-primary">{app.trackingReference}</span>
+                        <button
+                          type="button"
+                          onClick={() => navigator.clipboard.writeText(app.trackingReference!)}
+                          className="text-muted-foreground hover:text-primary transition-colors"
+                          aria-label="Copy tracking reference"
+                        >
+                          <Copy className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    ) : (
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className="mt-4"
+                        onClick={() => setConsentTarget(app)}
+                      >
+                        <Send className="w-3.5 h-3.5 mr-2" />
+                        {t('submit_to_portal')}
+                      </Button>
+                    )}
                   </div>
 
                   {/* Status Timeline Area */}
@@ -184,6 +249,33 @@ export default function Applications() {
           </Button>
         </Card>
       )}
+
+      <Dialog open={!!consentTarget} onOpenChange={(open) => !open && setConsentTarget(null)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <Send className="w-5 h-5 text-primary" />
+              {t('portal_consent_title')}
+            </DialogTitle>
+            <DialogDescription className="pt-2 space-y-3 text-sm">
+              <span className="block">
+                {t('portal_consent_body')} <span className="font-semibold text-foreground">{consentTarget?.schemeName}</span>.
+              </span>
+              <span className="block bg-muted/50 border rounded-lg p-3 text-xs text-muted-foreground">
+                {t('portal_consent_disclaimer')}
+              </span>
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter className="gap-2 sm:gap-2">
+            <Button variant="outline" onClick={() => setConsentTarget(null)} disabled={submitToPortal.isPending}>
+              {t('cancel')}
+            </Button>
+            <Button onClick={handleConfirmPortalSubmit} disabled={submitToPortal.isPending}>
+              {submitToPortal.isPending ? t('submitting') : t('portal_consent_confirm')}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

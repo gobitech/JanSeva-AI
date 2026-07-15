@@ -1,0 +1,33 @@
+Act as a Principal Full-Stack Developer and UI/UX Specialist. We are optimizing our existing "JanSeva AI" Next.js 14 (App Router) + Supabase application. Analyze our current frontend layout and backend architecture to implement a modern design overhaul, fix existing bugs, and upgrade the authentication and data flow.
+
+Please generate the precise code files and incremental layout modifications required for the following updates:
+
+---
+
+### 🎨 1. MODERN WHITE & BLUE UI/UX OVERHAUL
+- Theme Guidelines: Re-theme the global application interface using a clean, light-mode dominant professional aesthetic. Use a clean white background (`bg-white` / `bg-slate-50`) paired with sophisticated corporate blue accents (`text-blue-600`, `bg-blue-600`, `hover:bg-blue-700`).
+- Component Styling: Apply minimalist cards with subtle shadows (`shadow-sm`), rounded borders (`rounded-xl`), crisp typography (Inter/Geist), and clean, high-contrast text layers for elite scannability.
+- Code Cleanup: Identify and resolve any hidden frontend layout rendering issues, unhandled state anomalies, or structural design mismatches found during analysis.
+
+### 🔐 2. REAL-TIME PHONE OTP AUTHENTICATION
+- Logic: Fully wire the client-side UI forms to execute real-time authentication using the Supabase Auth system. 
+- Flow: When the citizen enters their phone number, trigger the secure OTP challenge string. Render a responsive, 6-digit verification code input layer (using standard masked elements). 
+- Handling: Upon successful verification, establish the session, intercept missing profile states, and transition the layout to the main workspace seamlessly.
+
+### 🌐 3. EXTERNAL PUBLIC PORTAL DATA INTEGRATION
+- Data Sync Layer: Build out the structural layout, parsing utilities, and backend execution handlers to mock an integrated link directly with the official 'myscheme.gov.in' data pipeline.
+- Flow: When an authenticated citizen qualifies for a targeted welfare program, establish an external service handler that maps the citizen's profile payload safely to match the expected format of the government portal's application fields.
+- Constraints: Ensure the transaction returns a real-time tracking reference configuration. Use explicit user consent confirmation boundaries before transmitting data.
+
+---
+
+### 💻 REQUIRED CODE MODULE OUTPUTS
+
+Please deliver only the production-grade, copy-pasteable updates for these specific modules:
+
+1. GLOBAL THEME CONFIG (`tailwind.config.js` or global layout layer): The clean, updated configuration defining the white and professional blue styling presets.
+2. USER ONBOARDING CARD (`components/auth-otp.tsx`): A highly polished, animated component handling the dynamic phone input, real-time OTP countdown state, and secure login submission.
+3. REWRITTEN SYSTEM DASHBOARD (`app/dashboard/page.tsx`): The fully styled, high-impact user workspace rendering the new professional light-mode aesthetic, active application trackers, and live metric grids.
+4. SYSTEM INTEGRATION HANDLER (`app/api/apply-portal/route.ts`): The production-ready backend route processing the application routing, parameter parsing to the external portal simulation, and error fallbacks.
+
+Maintain strict TypeScript types throughout, provide detailed execution comments, and ensure all components are self-contained and ready to merge into Replit. Do not leave code blocks unwritten or drop crucial layout hooks.

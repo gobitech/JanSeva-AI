@@ -110,6 +110,8 @@ export interface Application {
   schemeId: string;
   status: ApplicationStatus;
   statusUpdatedAt: string;
+  trackingReference?: string | null;
+  portalSubmittedAt?: string | null;
 }
 
 export type ApplicationWithSchemeStatus = typeof ApplicationWithSchemeStatus[keyof typeof ApplicationWithSchemeStatus];
@@ -131,6 +133,8 @@ export interface ApplicationWithScheme {
   ministry: string;
   matchAccuracy: number;
   estimatedBenefit: number;
+  trackingReference?: string | null;
+  portalSubmittedAt?: string | null;
 }
 
 export type ApplicationStatusUpdateStatus = typeof ApplicationStatusUpdateStatus[keyof typeof ApplicationStatusUpdateStatus];
@@ -144,6 +148,11 @@ export const ApplicationStatusUpdateStatus = {
 
 export interface ApplicationStatusUpdate {
   status: ApplicationStatusUpdateStatus;
+}
+
+export interface PortalSubmissionInput {
+  /** Must be true -- explicit citizen consent to transmit their profile data to the external scheme portal */
+  consent: boolean;
 }
 
 export interface DashboardSummary {
