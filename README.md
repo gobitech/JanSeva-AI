@@ -40,17 +40,3 @@ The system operates on an indexed, secure relational architecture managed via Po
 * **`schemes`:** Houses government asset files including specific ministry details, clear descriptions, structural target conditions (`eligibility_criteria` JSONB blocks), and external action links.
 * **`applications`:** Monitors live transaction states (`pending`, `applied`, `approved`) linking user nodes directly to the respective program tables.
 
----
-
-## 💻 Technical Setup Guide
-
-### 1. Pre-requisites
-Ensure you have **Node.js v18+** and a running **Supabase** instance ready.
-
-### 2. Environment Variables Configuration
-Create a local `.env.local` configuration document at the root of the project workspace:
-```env
-NEXT_PUBLIC_SUPABASE_URL=[https://your-project-id.supabase.co](https://your-project-id.supabase.co)
-NEXT_PUBLIC_SUPABASE_ANON_KEY=your-anon-key-string-here
-CLAUDE_API_KEY=your-anthropic-api-key-here
-TWILIO_ACCOUNT_SID=your-twilio-sid-here
